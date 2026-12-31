@@ -16,8 +16,10 @@ const WindRoseComp: React.FC<WindRoseCompProps> = ({ windroseData, setWindroseDa
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
-  const dataCount = useRef<number>(0);
-  const dataErrors = useRef<number>(0);
+  const [dataCount, setDataCount] = useState(0);
+  const [dataErrors, setDataErrors] = useState(0);
+  const dataCountRef = useRef<number>(0);
+  const dataErrorsRef = useRef<number>(0);
   const frequencySum = useRef<number>(0);
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,11 +70,16 @@ const WindRoseComp: React.FC<WindRoseCompProps> = ({ windroseData, setWindroseDa
     params.append('data', 'sped');
 
     try {
+      dataCountRef.current = 0;
+      dataErrorsRef.current = 0;
+      frequencySum.current = 0;
       const response = await fetch(
         `https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?${params.toString()}`
       );
       const text = await response.text();
-      const windrose = convertToWindrose(text, dataCount, dataErrors, frequencySum);
+      const windrose = convertToWindrose(text, dataCountRef, dataErrorsRef, frequencySum);
+      setDataCount(dataCountRef.current);
+      setDataErrors(dataErrorsRef.current);
 
       windrose.name = `API_${station}_${startDate}_bis_${endDate}`;
 
@@ -170,8 +177,8 @@ const WindRoseComp: React.FC<WindRoseCompProps> = ({ windroseData, setWindroseDa
             <ReactECharts option={getWindroseChartOption(windroseData)} className="chart-container" />
           </div>
           <p>
-            Data Count : {dataCount.current} | Errors :{' '}
-            {Math.round((dataErrors.current / dataCount.current) * 10000) / 100}%
+            Data Count : {dataCount} | Errors :{' '}
+            {Math.round((dataErrors / dataCount) * 10000) / 100}%
           </p>
         </>
       ) : (

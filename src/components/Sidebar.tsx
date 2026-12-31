@@ -63,45 +63,8 @@ const Sidebar: React.FC<SidebarProps> = ({ turbines, setTurbines, turbineTypes, 
 
   const stopResizing = () => {
     isResizing.current = false;
-    document.removeEventListener('mousemove', resizeSidebar);
-    document.removeEventListener('mouseup', stopResizing);
-    document.removeEventListener('touchmove', resizeSidebarTouch);
-    document.removeEventListener('touchend', stopResizing);
     document.removeEventListener('pointermove', resizeSidebarPointer);
     document.removeEventListener('pointerup', stopResizing);
-  };
-
-  const resizeSidebar = (e: MouseEvent) => {
-    if (!isResizing.current) return;
-    if (isMobile) {
-      const height = window.innerHeight - e.clientY;
-      if (height >= 180 && height <= window.innerHeight * 0.9) setSidebarHeight(height);
-    } else {
-      const width = window.innerWidth - e.clientX;
-      if (width >= 360 && width <= window.innerWidth * 0.72) setSidebarWidth(width);
-    }
-  };
-
-  const resizeSidebarTouch = (e: TouchEvent) => {
-    if (!isResizing.current) return;
-    if (e.cancelable) e.preventDefault();
-    const touch = e.touches[0];
-    if (isMobile) {
-      const height = window.innerHeight - touch.clientY;
-      if (height >= 180 && height <= window.innerHeight * 0.9) setSidebarHeight(height);
-    } else {
-      const width = window.innerWidth - touch.clientX;
-      if (width >= 360 && width <= window.innerWidth * 0.72) setSidebarWidth(width);
-    }
-  };
-
-  const startResizing = (e: React.MouseEvent | TouchEvent) => {
-    if (e.cancelable) e.preventDefault();
-    isResizing.current = true;
-    document.addEventListener('mousemove', resizeSidebar);
-    document.addEventListener('mouseup', stopResizing);
-    document.addEventListener('touchmove', resizeSidebarTouch, { passive: false });
-    document.addEventListener('touchend', stopResizing);
   };
 
   const resizeSidebarPointer = (e: PointerEvent) => {
@@ -121,14 +84,6 @@ const Sidebar: React.FC<SidebarProps> = ({ turbines, setTurbines, turbineTypes, 
     document.addEventListener('pointermove', resizeSidebarPointer);
     document.addEventListener('pointerup', stopResizing);
   };
-
-  React.useEffect(() => {
-    const handle = resizeHandleRef.current;
-    if (!handle) return;
-    const touchStart = (e: TouchEvent) => startResizing(e);
-    handle.addEventListener('touchstart', touchStart, { passive: false });
-    return () => handle.removeEventListener('touchstart', touchStart);
-  }, [isMobile]);
 
   const handleCancel = () => {
     if (activeTurbine.length > 0) onCancel(activeTurbine[0].id);
@@ -213,7 +168,7 @@ const Sidebar: React.FC<SidebarProps> = ({ turbines, setTurbines, turbineTypes, 
         )}
         {mode === Modes.TurbineTypes && <TurbineTypesList turbineTypes={turbineTypes} setTurbineTypes={setTurbineTypes} />}
         {mode === Modes.NewTurbine && (
-          <TurbineForm id={activeTurbine[0]?.id} lat={activeTurbine[0]?.lat || mapCenter.x} long={activeTurbine[0]?.long || mapCenter.y} name={`Wind Turbine ${turbines.length + 1}`} type={turbineTypes.find(t => t.name === 'DefaultNull')!} groundAreaID="" available={true} onSave={onSave} onCancel={handleCancel} onDelete={onDelete} turbineTypes={turbineTypes}/>
+          <TurbineForm key={activeTurbine[0]?.id ?? 'new-turbine'} id={activeTurbine[0]?.id} lat={activeTurbine[0]?.lat || mapCenter.x} long={activeTurbine[0]?.long || mapCenter.y} name={`Wind Turbine ${turbines.length + 1}`} type={turbineTypes.find(t => t.name === 'DefaultNull')!} groundAreaID="" available={true} onSave={onSave} onCancel={handleCancel} onDelete={onDelete} turbineTypes={turbineTypes}/>
         )}
         {mode === Modes.EditTurbine && activeTurbine.map((at) => (
           <TurbineForm key={at.id} id={at.id} lat={at.lat} long={at.long} name={at.name} type={at.type} groundAreaID={at.groundAreaID!} available={at.available} onSave={onSave} onCancel={handleCancel} onDelete={onDelete} turbineTypes={turbineTypes}/>
@@ -222,7 +177,7 @@ const Sidebar: React.FC<SidebarProps> = ({ turbines, setTurbines, turbineTypes, 
           <GroundAreas groundAreas={groundAreas} activeGroundAreas={activeGroundAreas} onUpdate={(updated) => setGroundAreas(groundAreas.map(g => g.properties.id === updated.properties.id ? updated : g))} onDelete={(id) => setGroundAreas(groundAreas.filter(g => g.properties.id !== id))}/>
         )}
         {mode === Modes.NewMast && (
-          <MastForm id={activeMasts[0]?.id} lat={activeMasts[0]?.lat || mapCenter.x} long={activeMasts[0]?.long || mapCenter.y} name={`Mast ${masts.length + 1}`} windrose={activeMasts[0]?.windrose || NullWindrose2} measureHeight={activeMasts[0]?.measureHeight || 10} available={true} onSave={onSaveMast} onCancel={handleCancel} onDelete={onDeleteMast}/>
+          <MastForm key={activeMasts[0]?.id ?? 'new-mast'} id={activeMasts[0]?.id} lat={activeMasts[0]?.lat || mapCenter.x} long={activeMasts[0]?.long || mapCenter.y} name={`Mast ${masts.length + 1}`} windrose={activeMasts[0]?.windrose || NullWindrose2} measureHeight={activeMasts[0]?.measureHeight || 10} available={true} onSave={onSaveMast} onCancel={handleCancel} onDelete={onDeleteMast}/>
         )}
         {mode === Modes.EditMast && activeMasts.map((am) => (
           <MastForm key={am.id} id={am.id} name={am.name} lat={am.lat} long={am.long} windrose={am.windrose} measureHeight={am.measureHeight} available={am.available} onSave={onSaveMast} onCancel={handleCancel} onDelete={onDeleteMast}/>

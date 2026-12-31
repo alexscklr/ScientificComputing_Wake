@@ -21,7 +21,6 @@ export function assignGroundAreaDataToTurbines(
       }
     }
 
-    console.warn(`⚠️ No ground area matched for turbine ${turbine.name}`);
     return {
       ...turbine,
       groundAreaID: undefined,

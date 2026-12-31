@@ -1,4 +1,3 @@
-import { RefObject } from "react";
 import { ThrustCurvePoint, Turbine } from "../types/Turbine";
 import { Mast, SpeedUnits } from "../types/WindRose";
 
@@ -75,8 +74,6 @@ const getOverlapRatio = (rWake: number, rRotor: number, dy: number): number => {
 interface FunctionProps {
   masts: Mast[];
   turbines: Turbine[];
-  setTurbines: (t: Turbine[]) => void;
-  energyWin: RefObject<number>;
   maxWakeDistance: number;
   groundAreas: AreaFeature[];
 }
@@ -84,19 +81,16 @@ export const calculateWithWake = (functionProps: FunctionProps) => {
   const {
     masts,
     turbines,
-    setTurbines,
-    energyWin,
     maxWakeDistance,
     groundAreas,
   } = functionProps;
 
-  energyWin.current = 0;
   let v1 = 0;
   let v2 = 0;
 
   if (!turbines || turbines.length < 1) {
     alert("Keine Windturbinen vorhanden");
-    return;
+    return { turbines, totalPower: 0 };
   }
 
   const avgLat = turbines.reduce((sum, t) => sum + t.lat, 0) / turbines.length;
@@ -206,13 +200,14 @@ export const calculateWithWake = (functionProps: FunctionProps) => {
     }
   }
 console.log(v1/v2);
+  let totalPower = 0;
   updatedTurbines.forEach((t) => {
     if (t.available === false) {
       t.powerWithWake = 0;
     } else {
-      energyWin.current! += t.powerWithWake!;
+      totalPower += t.powerWithWake ?? 0;
     }
   });
 
-  setTurbines(updatedTurbines);
+  return { turbines: updatedTurbines, totalPower };
 };

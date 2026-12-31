@@ -7,7 +7,7 @@ const CurrentCenterLogger = ({setMap} : {setMap : (map : Map) => void}) => {
 
   useEffect(() => {
     setMap(map);
-  }, []);
+  }, [map, setMap]);
 
   return null;
 };

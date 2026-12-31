@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Turbine } from '../../types/Turbine';
 import { Mast } from '../../types/WindRose';
 import { calculateWithoutWake } from '../../utils/CalculateWithoutWake';
@@ -23,63 +23,10 @@ const CalculatePower: React.FC<CalculatePowerProps> = ({
   const [messageVisible, setMessageVisible] = useState<boolean>(false);
   const [message, setMessage] = useState<string>('');
 
-  const energyWinRaw = useRef<number>(0);
-  const energyWinWake = useRef<number>(0);
-
+  const [energyWinRaw, setEnergyWinRaw] = useState(0);
+  const [energyWinWake, setEnergyWinWake] = useState(0);
   const [maxWakeDistance, setMaxWakeDistance] = useState<number>(50);
   const [timeInHr, setTimeInHr] = useState<number>(1);
-
-  const [turbines1, setTurbines1] = useState<Turbine[]>(turbines);
-  const [turbines2, setTurbines2] = useState<Turbine[]>(turbines);
-
-  const [shouldCombineToggle, setShouldCombineToggle] = useState<boolean>(false);
-
-  useEffect(() => {
-    setTurbines1(turbines);
-    setTurbines2(turbines);
-  }, [turbines]);
-
-
-  // Combine nur auslösen, wenn beide Berechnungen abgeschlossen sind
-  useEffect(() => {
-    if (
-      turbines1.length > 0 &&
-      turbines2.length > 0
-    ) {
-      const map2 = new Map(turbines2.map(t => [t.id, t]));
-      const combined = turbines1.map(t1 => {
-        const t2 = map2.get(t1.id);
-        return {
-          ...t1,
-          powerWithoutWake: t1.powerWithoutWake ?? 0,
-          powerWithWake: t2?.powerWithWake ?? 0,
-        };
-      });
-      setTurbines(combined);
-    }
-  }, [shouldCombineToggle]);
-
-
-
-  const handleNoWakeCalc = () => {
-    calculateWithoutWake({
-      turbines: turbines1,
-      groundAreas: groundAreas,
-      masts,
-      setTurbines: setTurbines1,
-      energyWin: energyWinRaw
-    });
-  }
-  const handleWakeCalc = () => {
-    calculateWithWake({
-      masts: masts,
-      turbines: turbines2,
-      setTurbines: setTurbines2,
-      energyWin: energyWinWake,
-      groundAreas: groundAreas,
-      maxWakeDistance: maxWakeDistance,
-    });
-  }
 
   const checkForTurbines = () => {
     if (turbines.length <= 0) {
@@ -108,18 +55,32 @@ const CalculatePower: React.FC<CalculatePowerProps> = ({
     return true;
   }
 
-  const handleCalculation = (event: any) => {
+  const handleCalculation = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!checkForTurbines()) return;
     if (!checkForMasts()) return;
     if (!checkForGroundAreas()) return;
 
-    setTurbines1(turbines);
-    setTurbines2(turbines);
-    handleNoWakeCalc();
-    handleWakeCalc();
-    setShouldCombineToggle(!shouldCombineToggle);
+    const withoutWake = calculateWithoutWake({ turbines, groundAreas, masts });
+    const withWake = calculateWithWake({
+      masts,
+      turbines,
+      groundAreas,
+      maxWakeDistance,
+    });
+
+    setEnergyWinRaw(withoutWake.totalPower);
+    setEnergyWinWake(withWake.totalPower);
+
+    const wakeResults = new Map(withWake.turbines.map((turbine) => [turbine.id, turbine]));
+    setTurbines(
+      withoutWake.turbines.map((turbine) => ({
+        ...turbine,
+        powerWithoutWake: turbine.powerWithoutWake ?? 0,
+        powerWithWake: wakeResults.get(turbine.id)?.powerWithWake ?? 0,
+      }))
+    );
   }
 
   return (
@@ -163,10 +124,10 @@ const CalculatePower: React.FC<CalculatePowerProps> = ({
       <div className="results-container">
         <div className="result-card total-energy">
           Gesamtenergiegewinn: <br />
-          Ohne Wake: {(Math.round(energyWinRaw.current * 100) / 100).toFixed(2)} kW<br />
-          Mit Wake: {(Math.round(energyWinWake.current * 100) / 100).toFixed(2)} kW<br />
-          Im Zeitraum von {timeInHr} Std.: {(energyWinWake.current * timeInHr).toFixed(2)} kWh<br />
-          <span style={{ color: 'red' }}>Verlust von {(Math.round((1 - energyWinWake.current / energyWinRaw.current) * 100)).toFixed(2)} %</span>
+          Ohne Wake: {(Math.round(energyWinRaw * 100) / 100).toFixed(2)} kW<br />
+          Mit Wake: {(Math.round(energyWinWake * 100) / 100).toFixed(2)} kW<br />
+          Im Zeitraum von {timeInHr} Std.: {(energyWinWake * timeInHr).toFixed(2)} kWh<br />
+          <span style={{ color: 'red' }}>Verlust von {(Math.round((1 - energyWinWake / energyWinRaw) * 100)).toFixed(2)} %</span>
         </div>
 
         <div className="result-wrapper">

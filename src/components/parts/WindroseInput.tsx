@@ -16,8 +16,10 @@ const WindRoseInput: React.FC<WindroseInputProps> = ({ windrose, setWindrose }) 
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
-  const dataCount = useRef<number>(0);
-  const dataErrors = useRef<number>(0);
+  const [dataCount, setDataCount] = useState(0);
+  const [dataErrors, setDataErrors] = useState(0);
+  const dataCountRef = useRef<number>(0);
+  const dataErrorsRef = useRef<number>(0);
   const frequencySum = useRef<number>(0);
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,11 +70,16 @@ const WindRoseInput: React.FC<WindroseInputProps> = ({ windrose, setWindrose }) 
     params.append('data', 'sped');
 
     try {
+      dataCountRef.current = 0;
+      dataErrorsRef.current = 0;
+      frequencySum.current = 0;
       const response = await fetch(
         `https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?${params.toString()}`
       );
       const text = await response.text();
-      const windrose = convertToWindrose2(text, dataCount, dataErrors, frequencySum);
+      const windrose = convertToWindrose2(text, dataCountRef, dataErrorsRef, frequencySum);
+      setDataCount(dataCountRef.current);
+      setDataErrors(dataErrorsRef.current);
 
       windrose.name = `API_${station}_${startDate}_bis_${endDate}`;
 
@@ -87,7 +94,7 @@ const WindRoseInput: React.FC<WindroseInputProps> = ({ windrose, setWindrose }) 
   const changeSpeedUnit = (newUnit: string) => {
     if (!windrose || windrose.speedUnit === newUnit) return;
 
-    let newSpeedBins: [number, number][] = windrose.speedBins.map(([v1, v2]) => [
+    const newSpeedBins: [number, number][] = windrose.speedBins.map(([v1, v2]) => [
       Math.round(convertSpeedUnits(v1, windrose.speedUnit, newUnit as SpeedUnits) * 100) / 100,
       isNaN(v2) ? NaN : Math.round(convertSpeedUnits(v2, windrose.speedUnit, newUnit as SpeedUnits) * 100) / 100,
     ])
@@ -159,8 +166,8 @@ const WindRoseInput: React.FC<WindroseInputProps> = ({ windrose, setWindrose }) 
             <ReactECharts option={getWindroseChartOption(windrose)} className="chart-container" />
           </div>
           <p>
-            Datenpunkte: {dataCount.current} | Fehler:{' '}
-            {Math.round((dataErrors.current / dataCount.current) * 10000) / 100}%
+            Datenpunkte: {dataCount} | Fehler:{' '}
+            {Math.round((dataErrors / dataCount) * 10000) / 100}%
           </p>
         </>
       ) : (

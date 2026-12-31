@@ -1,4 +1,3 @@
-import { RefObject } from "react";
 import { Turbine } from "../types/Turbine";
 import { SpeedUnits, WindroseEntry } from "../types/WindRose";
 import { AreaFeature } from "../types/GroundArea";
@@ -14,22 +13,16 @@ interface FunctionProps {
   turbines: Turbine[];
   groundAreas: AreaFeature[];
   masts: Mast[];
-  setTurbines: (t: Turbine[]) => void;
-  energyWin: RefObject<number>;
 }
 
 export const calculateWithoutWake = ({
   turbines,
   groundAreas,
   masts,
-  setTurbines,
-  energyWin
 }: FunctionProps) => {
-  energyWin.current = 0;
-
   if (!turbines || turbines.length < 1) {
     alert("Keine Windturbinen vorhanden");
-    return;
+    return { turbines, totalPower: 0 };
   }
 
   const updatedTurbines = turbines.map((turbine) => {
@@ -77,13 +70,17 @@ export const calculateWithoutWake = ({
     const calmFactor = interpolatedWindrose.windrose.calmFrequency / 100;
     totalPower *= 1 - calmFactor;
 
-    energyWin.current += totalPower;
-
     return {
       ...turbine,
       powerWithoutWake: totalPower
     };
+
   });
 
-  setTurbines(updatedTurbines);
+  const totalPower = updatedTurbines.reduce(
+    (sum, turbine) => sum + (turbine.powerWithoutWake ?? 0),
+    0
+  );
+
+  return { turbines: updatedTurbines, totalPower };
 };

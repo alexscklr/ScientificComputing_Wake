@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import './App.css';
 import WindMap from './components/WindMap';
 import { Turbine, TurbineType } from './types/Turbine';
@@ -22,7 +22,7 @@ function App() {
   const [activeGroundAreas, setActiveGroundAreas] = useState<AreaFeature[]>([]);
   const { mode, setMode, placementMode } = useMode(); // Aktuellen Modus der Sidebar
 
-  const handleMapClick = (lat: number, long: number) => {
+  const handleMapClick = useCallback((lat: number, long: number) => {
     if (placementMode === PlacementModes.Turbine) {
       const newTurbine: Turbine = {
         id: crypto.randomUUID(), // Generiere eine eindeutige ID
@@ -60,7 +60,7 @@ function App() {
       setActiveGroundAreas([]);
       setMode(Modes.Toolbar);
     }
-  };
+  }, [masts.length, placementMode, setMode, turbineTypes, turbines.length]);
 
 
   const saveNewTurbine = (turbine: Turbine) => {
@@ -82,7 +82,7 @@ function App() {
 
 
   const editTurbine = (id: string, ctrlPressed: boolean) => {
-    const turbineToEdit = turbines.find((turbine) => turbine.id === id);
+    const turbineToEdit = turbinesWithGroundAreaData.find((turbine) => turbine.id === id);
     if (!turbineToEdit) return;
 
     if (ctrlPressed) {
@@ -235,39 +235,29 @@ function App() {
     });
   };
 
-  const saveNewGroundArea = (area: AreaFeature) => {
+  const saveNewGroundArea = useCallback((area: AreaFeature) => {
     setGroundAreas((prev) => [...prev, area]);
     setActiveGroundAreas([area]);
     setMode(Modes.GroundAreas);
-  }
+  }, [setMode]);
 
-  const updateGroundArea = (updatedArea: AreaFeature) => {
+  const updateGroundArea = useCallback((updatedArea: AreaFeature) => {
     setGroundAreas((prev) => {
       const updated = prev.map((area) =>
         area.properties.id === updatedArea.properties.id ? updatedArea : area
       );
       return updated;
     });
-  };
+  }, []);
 
-  const clickGroundArea = (area: AreaFeature) => {
+  const clickGroundArea = useCallback((area: AreaFeature) => {
     setActiveTurbines([]);
     setActiveMasts([]);
     setActiveGroundAreas([area]);
     setMode(Modes.GroundAreas);
-  }
+  }, [setMode]);
 
-  useEffect(() => {
-    const updated = assignGroundAreaDataToTurbines(turbines, groundAreas);
-
-    const hasChanges = turbines.some((t, i) =>
-      t.groundAreaID !== updated[i].groundAreaID
-    );
-
-    if (hasChanges) {
-      setTurbines(updated);
-    }
-  }, [turbines, groundAreas]);
+  const turbinesWithGroundAreaData = assignGroundAreaDataToTurbines(turbines, groundAreas);
 
 
   return (
@@ -288,7 +278,7 @@ function App() {
         </header>
         <div className="map-canvas">
           <WindMap
-            turbines={turbines}
+            turbines={turbinesWithGroundAreaData}
             masts={masts}
             groundAreas={groundAreas}
             activeTurbines={activeTurbines}
@@ -313,7 +303,7 @@ function App() {
 
       {/* Rechte Seite: Sidebar */}
       <Sidebar
-        turbines={turbines}
+        turbines={turbinesWithGroundAreaData}
         setTurbines={setTurbines}
         turbineTypes={turbineTypes}
         setTurbineTypes={setTurbineTypes}

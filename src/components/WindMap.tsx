@@ -31,19 +31,20 @@ const MapClickHandler = ({ map, onMapClick, onDragMap }: { map: Map | undefined,
 
 const DrawControl = ({
   map,
-  drawnItems,
+  drawnItemsRef,
   onAddGroundArea,
   onUpdateGroundArea,
   onGroundAreaClick,
 }: {
   map: L.Map | undefined;
-  drawnItems: L.FeatureGroup;
+  drawnItemsRef: React.RefObject<L.FeatureGroup>;
   onAddGroundArea: (area: AreaFeature) => void;
   onUpdateGroundArea: (area: AreaFeature) => void;
   onGroundAreaClick: (area: AreaFeature) => void;
 }) => {
   useEffect(() => {
     if (!map) return;
+    const drawnItems = drawnItemsRef.current;
 
     map.addLayer(drawnItems);
 
@@ -61,32 +62,23 @@ const DrawControl = ({
 
     map.addControl(drawControl);
 
-    const handleCreate = (event: any) => {
-      const layer = event.layer;
+    const handleCreate = (event: L.DrawEvents.Created) => {
+      const layer = event.layer as L.Polygon<AreaProperties>;
 
       const name = "NewArea";
       const z0 = 0.035;
       const k = 0.08;
       const id = crypto.randomUUID();
 
-      layer.feature = layer.feature || {
-        type: "Feature",
-        properties: {} as AreaProperties,
-      };
+      const geojson = layer.toGeoJSON() as AreaFeature;
+      geojson.properties = { name, z0, k, id };
+      layer.feature = geojson;
 
-      layer.feature.properties.name = name;
-      layer.feature.properties.z0 = z0;
-      layer.feature.properties.k = k;
-      layer.feature.properties.id = id;
-
-      const geojson: AreaFeature = layer.toGeoJSON();
-
-      const props = layer.feature.properties;
+      const props = geojson.properties;
       layer.bindPopup(`<pre>${JSON.stringify(props, null, 2)}</pre>`).openPopup();
 
       layer.on('click', () => {
-        const geojson: AreaFeature = layer.toGeoJSON() as AreaFeature;
-        onGroundAreaClick(geojson);
+        onGroundAreaClick(layer.toGeoJSON() as AreaFeature);
       });
 
       drawnItems.addLayer(layer);
@@ -94,16 +86,18 @@ const DrawControl = ({
       onAddGroundArea(geojson);
     };
 
-    const handleEdit = (event: any) => {
+    const handleEdit = (event: L.DrawEvents.Edited) => {
       const layers = event.layers;
       const updatedAreas: AreaFeature[] = [];
 
-      layers.eachLayer((layer: any) => {
-        if (!layer.feature || !layer.feature.properties?.id) return;
+      layers.eachLayer((editedLayer) => {
+        if (!(editedLayer instanceof L.Polygon)) return;
+        const layer = editedLayer as L.Polygon<AreaProperties>;
+        if (!layer.feature?.properties.id) return;
 
-        const updatedGeoJSON: AreaFeature = layer.toGeoJSON();
+        const updatedGeoJSON = layer.toGeoJSON() as AreaFeature;
         updatedGeoJSON.properties = {
-          ...layer.feature.properties, // wichtig: alte Properties übernehmen
+          ...layer.feature.properties,
         };
 
         updatedAreas.push(updatedGeoJSON);
@@ -114,24 +108,29 @@ const DrawControl = ({
       })
     }
 
-    map.on(L.Draw.Event.CREATED, handleCreate);
-    map.on(L.Draw.Event.EDITED, (e: any) => {
-      handleEdit(e);
-    });
+    const handleCreated = (event: L.LeafletEvent) => handleCreate(event as L.DrawEvents.Created);
+    const handleEdited = (event: L.LeafletEvent) => handleEdit(event as L.DrawEvents.Edited);
+    map.on(L.Draw.Event.CREATED, handleCreated);
+    map.on(L.Draw.Event.EDITED, handleEdited);
 
     return () => {
-      map.off(L.Draw.Event.CREATED, handleCreate);
+      map.off(L.Draw.Event.CREATED, handleCreated);
+      map.off(L.Draw.Event.EDITED, handleEdited);
       map.removeControl(drawControl);
       map.removeLayer(drawnItems);
     };
-  }, [map, drawnItems]);
+  }, [drawnItemsRef, map, onAddGroundArea, onGroundAreaClick, onUpdateGroundArea]);
 
   return null;
 };
 
 
 
-const updateTurbineMarkerPopups = (turbines: Turbine[], activeTurbines: Turbine[], markerRefs: any) => {
+const updateTurbineMarkerPopups = (
+  turbines: Turbine[],
+  activeTurbines: Turbine[],
+  markerRefs: React.RefObject<Record<string, L.Marker>>
+) => {
   const timeout = setTimeout(() => {
     turbines.forEach(turbine => {
       const marker = markerRefs.current[turbine.id];
@@ -145,7 +144,11 @@ const updateTurbineMarkerPopups = (turbines: Turbine[], activeTurbines: Turbine[
 
   return () => clearTimeout(timeout);
 };
-const updateMastMarkerPopups = (masts: Mast[], activeMasts: Mast[], markerRefs: any) => {
+const updateMastMarkerPopups = (
+  masts: Mast[],
+  activeMasts: Mast[],
+  markerRefs: React.RefObject<Record<string, L.Marker>>
+) => {
   const timeout = setTimeout(() => {
     masts.forEach(mast => {
       const marker = markerRefs.current[mast.id];
@@ -227,7 +230,7 @@ const WindMap: React.FC<WindMapProps> = ({
       });
 
     });
-  }, [groundAreas, map]);
+  }, [groundAreas, map, onGroundAreaClick]);
 
   useEffect(() => {
     updateTurbineMarkerPopups(turbines, activeTurbines, turbineMarkerRefs);
@@ -259,7 +262,7 @@ const WindMap: React.FC<WindMapProps> = ({
       <CurrentCenterLogger setMap={setMap} />
       <DrawControl
         map={map}
-        drawnItems={drawnItems.current}
+        drawnItemsRef={drawnItems}
         onAddGroundArea={onAddGroundArea}
         onGroundAreaClick={onGroundAreaClick}
         onUpdateGroundArea={onEditGroundArea}
@@ -279,23 +282,20 @@ const WindMap: React.FC<WindMapProps> = ({
             eventHandlers={{
               // Support both mouse and touch start events.
               mousedown: (e) => {
-                L.DomEvent.stopPropagation(e as any);
-                const me = e as L.LeafletMouseEvent;
-                shiftDragRef.current = !!me.originalEvent.ctrlKey;
+                L.DomEvent.stopPropagation(e);
+                shiftDragRef.current = e.originalEvent.ctrlKey;
               },
               touchstart: (e) => {
-                L.DomEvent.stopPropagation(e as any);
-                const te = e as L.LeafletMouseEvent;
-                shiftDragRef.current = !!(te.originalEvent as any).ctrlKey;
+                L.DomEvent.stopPropagation(e);
+                shiftDragRef.current = false;
               },
               dragend: (e) => {
                 const { lat, lng } = e.target.getLatLng();
                 onDragTurbine(turbine.id, lat, lng, shiftDragRef.current);
               },
               click: (e) => {
-                L.DomEvent.stopPropagation(e as any);
-                const me = e as L.LeafletMouseEvent;
-                onEditTurbine(turbine.id, !!me.originalEvent.ctrlKey);
+                L.DomEvent.stopPropagation(e);
+                onEditTurbine(turbine.id, e.originalEvent.ctrlKey);
               },
             }}
           >
@@ -351,23 +351,20 @@ const WindMap: React.FC<WindMapProps> = ({
             draggable={true}
             eventHandlers={{
               mousedown: (e) => {
-                L.DomEvent.stopPropagation(e as any);
-                const me = e as L.LeafletMouseEvent; 
-                shiftDragRef.current = !!me.originalEvent.ctrlKey;
+                L.DomEvent.stopPropagation(e);
+                shiftDragRef.current = e.originalEvent.ctrlKey;
               },
               touchstart: (e) => {
-                L.DomEvent.stopPropagation(e as any);
-                const te = e as L.LeafletMouseEvent; 
-                shiftDragRef.current = !!(te.originalEvent as any).ctrlKey;
+                L.DomEvent.stopPropagation(e);
+                shiftDragRef.current = false;
               },
               dragend: (e) => {
                 const { lat, lng } = e.target.getLatLng();
                 onDragMast(mast.id, lat, lng, shiftDragRef.current);
               },
               click: (e) => {
-                L.DomEvent.stopPropagation(e as any);
-                const me = e as L.LeafletMouseEvent;
-                onEditMast(mast.id, !!me.originalEvent.ctrlKey);
+                L.DomEvent.stopPropagation(e);
+                onEditMast(mast.id, e.originalEvent.ctrlKey);
               },
             }}
           >

@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import './../styles/MastForm.css';
 import PopupMessage from '../parts/PopupMessage';
 import { Modes, useMode } from '../../context/ModeContext';
@@ -25,10 +25,6 @@ const MastForm: React.FC<MastFormProps> = ({ id, name, lat, long, windrose, meas
   const [message, setMessage] = useState<string>('');
   const { mode } = useMode();
 
-  useEffect(() => {
-    setFormData({ id, name, lat, long, windrose, measureHeight, available });
-  }, [lat, long, name, windrose, measureHeight, available]);
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type: inputType, checked } = e.target;
     setFormData((prev) => ({
@@ -45,7 +41,7 @@ const MastForm: React.FC<MastFormProps> = ({ id, name, lat, long, windrose, meas
   };
 
 
-  const handleSave = (e: any) => {
+  const handleSave = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     // Prüfen, ob ein gültiger Typ ausgewählt wurde
     if (formData.windrose.name === 'NullWindrose2') {

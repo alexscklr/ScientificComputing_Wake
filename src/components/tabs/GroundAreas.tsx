@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { AreaFeature } from '../../types/GroundArea';
 import GroundAreaForm from '../parts/GroundAreaForm';
 import './../styles/TurbineForm.css'; // Wiederverwendung des Stils
@@ -11,13 +11,14 @@ interface GroundAreasProps {
 }
 
 const GroundAreas: React.FC<GroundAreasProps> = ({ groundAreas, activeGroundAreas, onUpdate, onDelete }) => {
-  const [localAreas, setLocalAreas] = useState<AreaFeature[]>([]);
+  const [localAreas, setLocalAreas] = useState<AreaFeature[]>(activeGroundAreas);
+  const [previousActiveAreas, setPreviousActiveAreas] = useState(activeGroundAreas);
   const [showList, setShowList] = useState<boolean>(false);
 
-  // Init local state, wenn activeGroundAreas sich ändert
-  useEffect(() => {
+  if (previousActiveAreas !== activeGroundAreas) {
+    setPreviousActiveAreas(activeGroundAreas);
     setLocalAreas(activeGroundAreas);
-  }, [activeGroundAreas]);
+  }
 
   const handleChange = (
     id: string,

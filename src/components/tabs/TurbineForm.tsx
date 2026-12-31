@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Turbine, TurbineType, isTurbineType } from '../../types/Turbine';
 import './../styles/TurbineForm.css';
 import PopupMessage from '../parts/PopupMessage';
@@ -32,10 +32,6 @@ const TurbineForm: React.FC<TurbineFormProps> = ({ id, lat, long, name, type, gr
     rotation: 0,
   });
 
-  useEffect(() => {
-    setFormData({ id, name, lat, long, type, groundAreaID, available });
-  }, [lat, long, name, type, groundAreaID, available]);
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type: inputType, checked } = e.target;
     setFormData((prev) => ({
@@ -46,7 +42,7 @@ const TurbineForm: React.FC<TurbineFormProps> = ({ id, lat, long, name, type, gr
 
   const getKeyForType = (type: TurbineType): string => {
     if (!type) return 'DefaultNull';
-    const entry = Object.entries(turbineTypes).find(([_, val]) => val.name === type.name);
+    const entry = Object.entries(turbineTypes).find((entry) => entry[1].name === type.name);
     return entry ? entry[0] : 'DefaultNull';
   };
 
@@ -104,7 +100,7 @@ const TurbineForm: React.FC<TurbineFormProps> = ({ id, lat, long, name, type, gr
     return turbines;
   };
 
-  const handleSave = (e: any) => {
+  const handleSave = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     // Prüfen, ob ein gültiger Typ ausgewählt wurde
     if (formData.type.name === 'DefaultNull') {
