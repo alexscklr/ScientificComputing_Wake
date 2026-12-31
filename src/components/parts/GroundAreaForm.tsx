@@ -47,16 +47,15 @@ const GroundAreaForm: React.FC<GroundAreaFormProps> = ({ area, handleChange, han
               onClick={() => handleSave(area.properties.id)}
               className="turbine-form-btn save"
             >
-              💾 Speichern
+              Speichern
             </button>
             <button
               onClick={() => onDelete(area.properties.id)}
               className="turbine-form-btn delete"
             >
-              🗑️ Löschen
+              Löschen
             </button>
           </div>
-          <hr style={{width:'80%'}} />
         </div>
     )
 }

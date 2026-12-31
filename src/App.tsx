@@ -271,24 +271,45 @@ function App() {
 
 
   return (
-    <div style={{ display: 'flex', height: '100vh', maxWidth: '100%' }}>
-      {/* Linke Seite: Karte */}
-      <WindMap
-        turbines={turbines}
-        masts={masts}
-        groundAreas={groundAreas}
-        activeTurbines={activeTurbines}
-        activeMasts={activeMasts}
-        setMapCenter={setMapCenter}
-        onMapClick={handleMapClick}
-        onEditTurbine={editTurbine}
-        onEditMast={editMast}
-        onDragTurbine={dragTurbine}
-        onDragMast={dragMast}
-        onAddGroundArea={saveNewGroundArea}
-        onEditGroundArea={updateGroundArea}
-        onGroundAreaClick={clickGroundArea}
-      />
+    <div className="app-shell">
+      <main className="map-stage">
+        <header className="map-header">
+          <div className="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3v18M12 3l5 10-5-2-5 2 5-10Zm0 15l-4 3m4-3 4 3" /></svg>
+          </div>
+          <div className="brand-copy">
+            <strong>Windpark Studio</strong>
+            <span>Geplanter Standort</span>
+          </div>
+          <div className="map-status">
+            <span className="status-dot" />
+            {turbines.length} Turbinen
+          </div>
+        </header>
+        <div className="map-canvas">
+          <WindMap
+            turbines={turbines}
+            masts={masts}
+            groundAreas={groundAreas}
+            activeTurbines={activeTurbines}
+            activeMasts={activeMasts}
+            setMapCenter={setMapCenter}
+            onMapClick={handleMapClick}
+            onEditTurbine={editTurbine}
+            onEditMast={editMast}
+            onDragTurbine={dragTurbine}
+            onDragMast={dragMast}
+            onAddGroundArea={saveNewGroundArea}
+            onEditGroundArea={updateGroundArea}
+            onGroundAreaClick={clickGroundArea}
+          />
+        </div>
+        <footer className="map-footer">
+          <span>{masts.length} Masten</span>
+          <span>{groundAreas.length} Flächen</span>
+          <span>{mapCenter.x.toFixed(5)}, {mapCenter.y.toFixed(5)}</span>
+        </footer>
+      </main>
 
       {/* Rechte Seite: Sidebar */}
       <Sidebar

@@ -154,7 +154,7 @@ const CalculatePower: React.FC<CalculatePowerProps> = ({
             </label>
           </div>
           <button type="submit" className="calculate-btn" style={{position: 'relative'}}>
-            🔍 Berechne Energiegewinn <PopupMessage message={message} visible={messageVisible} setVisible={setMessageVisible} />
+            Energiegewinn berechnen <PopupMessage message={message} visible={messageVisible} setVisible={setMessageVisible} />
           </button>
         </form>
       </div>
@@ -163,8 +163,8 @@ const CalculatePower: React.FC<CalculatePowerProps> = ({
       <div className="results-container">
         <div className="result-card total-energy">
           Gesamtenergiegewinn: <br />
-          🌬️ Ohne Wake: {(Math.round(energyWinRaw.current * 100) / 100).toFixed(2)} kW<br />
-          💨 Mit Wake: {(Math.round(energyWinWake.current * 100) / 100).toFixed(2)} kW<br />
+          Ohne Wake: {(Math.round(energyWinRaw.current * 100) / 100).toFixed(2)} kW<br />
+          Mit Wake: {(Math.round(energyWinWake.current * 100) / 100).toFixed(2)} kW<br />
           Im Zeitraum von {timeInHr} Std.: {(energyWinWake.current * timeInHr).toFixed(2)} kWh<br />
           <span style={{ color: 'red' }}>Verlust von {(Math.round((1 - energyWinWake.current / energyWinRaw.current) * 100)).toFixed(2)} %</span>
         </div>
@@ -175,12 +175,12 @@ const CalculatePower: React.FC<CalculatePowerProps> = ({
               <span className={turbine.available ? "result-name" : "result-name unavailable"}>{turbine.name}</span>
               {'powerWithoutWake' in turbine && turbine.powerWithoutWake !== undefined && (
                 <span className={turbine.available ? "result-power" : "result-power unavailable"}>
-                  🌬️ {turbine.powerWithoutWake.toFixed(2)} kW (ohne Wake)
+                  {turbine.powerWithoutWake.toFixed(2)} kW (ohne Wake)
                 </span>
               )}
               {'powerWithWake' in turbine && turbine.powerWithWake !== undefined && (
                 <span className={turbine.available ? "result-power" : "result-power unavailable"} style={{ marginLeft: '1rem' }}>
-                  💨 {turbine.powerWithWake.toFixed(2)} kW (mit Wake)
+                  {turbine.powerWithWake.toFixed(2)} kW (mit Wake)
                 </span>
               )}
             </div>

@@ -299,21 +299,42 @@ const WindMap: React.FC<WindMapProps> = ({
               },
             }}
           >
-            <Popup closeOnClick={false} autoClose={false}>
-              <p style={{ margin: '0' }}>{turbine.name}</p><br />
-              <hr style={{ marginTop: '0' }} />
-              {turbine?.type?.name}<br />
-              {turbine.lat.toFixed(5)}, {turbine.long.toFixed(5)}<br />
-              {groundAreas?.find(area => area.properties.id === turbine.groundAreaID)?.properties.name}<br />
-              <span style={{ color: 'green' }}>
-                {turbine.powerWithoutWake ? turbine.powerWithoutWake.toFixed(2) + 'kW' : ''}<br />
-              </span>
-              <span style={{ color: 'red' }}>
-                {turbine.powerWithWake ? turbine.powerWithWake.toFixed(2) + 'kW ' : ''}
-              </span>
-              <span style={{ color: 'orange' }}>
-                {turbine.powerWithWake && turbine.powerWithoutWake ? '( - ' + ((1 - turbine.powerWithWake / turbine.powerWithoutWake) * 100).toFixed(2) + '% )' : ''}
-              </span>
+            <Popup className="map-info-popup" closeOnClick={false} autoClose={false}>
+              <div className="map-popup-card">
+                <div className="map-popup-header">
+                  <div>
+                    <span className="map-popup-kicker">Turbine</span>
+                    <strong>{turbine.name}</strong>
+                  </div>
+                  <span className={`map-popup-status ${turbine.available ? 'available' : 'unavailable'}`}>
+                    {turbine.available ? 'Verfügbar' : 'Inaktiv'}
+                  </span>
+                </div>
+                <div className="map-popup-grid">
+                  <span>Typ</span>
+                  <strong>{turbine.type?.name || 'Nicht festgelegt'}</strong>
+                  <span>Position</span>
+                  <strong>{turbine.lat.toFixed(5)}, {turbine.long.toFixed(5)}</strong>
+                  <span>Fläche</span>
+                  <strong>{groundAreas?.find(area => area.properties.id === turbine.groundAreaID)?.properties.name || 'Keine Fläche'}</strong>
+                </div>
+                {(turbine.powerWithoutWake !== undefined || turbine.powerWithWake !== undefined) && (
+                  <div className="map-popup-values">
+                    {turbine.powerWithoutWake !== undefined && (
+                      <div>
+                        <span>Ohne Wake</span>
+                        <strong>{turbine.powerWithoutWake.toFixed(2)} kW</strong>
+                      </div>
+                    )}
+                    {turbine.powerWithWake !== undefined && (
+                      <div>
+                        <span>Mit Wake</span>
+                        <strong>{turbine.powerWithWake.toFixed(2)} kW</strong>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </Popup>
           </Marker>
         );
@@ -350,11 +371,26 @@ const WindMap: React.FC<WindMapProps> = ({
               },
             }}
           >
-            <Popup closeOnClick={false} autoClose={false}>
-              <p style={{ margin: '0' }}>{mast.name}</p><br />
-              <hr style={{ marginTop: '0' }} />
-              {mast?.name}<br />
-              {mast.lat.toFixed(5)}, {mast.long.toFixed(5)}<br />
+            <Popup className="map-info-popup" closeOnClick={false} autoClose={false}>
+              <div className="map-popup-card">
+                <div className="map-popup-header">
+                  <div>
+                    <span className="map-popup-kicker">Mast</span>
+                    <strong>{mast.name}</strong>
+                  </div>
+                  <span className={`map-popup-status ${mast.available ? 'available' : 'unavailable'}`}>
+                    {mast.available ? 'Verfügbar' : 'Inaktiv'}
+                  </span>
+                </div>
+                <div className="map-popup-grid">
+                  <span>Position</span>
+                  <strong>{mast.lat.toFixed(5)}, {mast.long.toFixed(5)}</strong>
+                  <span>Messhöhe</span>
+                  <strong>{mast.measureHeight} m</strong>
+                  <span>Windrose</span>
+                  <strong>{mast.windrose?.name || 'Nicht festgelegt'}</strong>
+                </div>
+              </div>
             </Popup>
           </Marker>
         );

@@ -94,10 +94,10 @@ const Toolbar: React.FC<Props> = ({
 
   return (
     <div className="toolbar-section">
-      <h3>🌪️ Daten</h3>
-      <button onClick={exportData}>📤 Exportieren</button>
+      <h3>Daten</h3>
+      <button onClick={exportData}>Exportieren</button>
       <label>
-        📥 Importieren:
+        Importieren
         <input type="file" accept="application/json" onChange={importData} />
       </label>
     </div>

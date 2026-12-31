@@ -73,7 +73,7 @@ const TurbineTypesList: React.FC<TurbineTypesListProps> = ({ turbineTypes, setTu
                     />
                 </label>
                 <label className="turbine-form-label">
-                    Rated Power:
+                    Nennleistung:
                     <input
                         type="number"
                         name="ratedPower"
@@ -83,7 +83,7 @@ const TurbineTypesList: React.FC<TurbineTypesListProps> = ({ turbineTypes, setTu
                     />
                 </label>
                 <label className="turbine-form-label">
-                    Rotor Diameter:
+                    Rotordurchmesser:
                     <input
                         type="number"
                         name="rotorDiameter"
@@ -93,7 +93,7 @@ const TurbineTypesList: React.FC<TurbineTypesListProps> = ({ turbineTypes, setTu
                     />
                 </label>
                 <label className="turbine-form-label">
-                    Hub Height:
+                    Nabenhöhe:
                     <input
                         type="number"
                         name="hubHeight"
@@ -103,7 +103,7 @@ const TurbineTypesList: React.FC<TurbineTypesListProps> = ({ turbineTypes, setTu
                     />
                 </label>
                 <label className="turbine-form-label">
-                    Yaw Control: <span style={{color: 'grey'}}>Aktuell nur mit Yaw Control möglich</span>
+                    Gierregelung:
                     <input
                         type="checkbox"
                         name="yawControl"
@@ -134,11 +134,11 @@ const TurbineTypesList: React.FC<TurbineTypesListProps> = ({ turbineTypes, setTu
                 </label>
 
                 <div>
-                    <h4>Power Curve</h4>
+                    <h4>Leistungskurve</h4>
                     {formData.powerCurve.map((point, index) => (
                         <div key={index}>
                             <label>
-                                Wind Speed:
+                                Windgeschwindigkeit:
                                 <input
                                     type="number"
                                     value={point.windSpeed}
@@ -146,7 +146,7 @@ const TurbineTypesList: React.FC<TurbineTypesListProps> = ({ turbineTypes, setTu
                                 />
                             </label>
                             <label>
-                                Power:
+                                Leistung:
                                 <input
                                     type="number"
                                     value={point.power}
@@ -155,15 +155,15 @@ const TurbineTypesList: React.FC<TurbineTypesListProps> = ({ turbineTypes, setTu
                             </label>
                         </div>
                     ))}
-                    <button onClick={() => addCurvePoint("power")}>Add Power Curve Point</button>
+                    <button onClick={() => addCurvePoint("power")}>Stützpunkt hinzufügen</button>
                 </div>
 
                 <div>
-                    <h4>Thrust Coefficient Curve</h4>
+                    <h4>Schubbeiwertkurve</h4>
                     {formData.thrustCoefficientCurve?.map((point, index) => (
                         <div key={index}>
                             <label>
-                                Wind Speed:
+                                Windgeschwindigkeit:
                                 <input
                                     type="number"
                                     value={point.windSpeed}
@@ -171,7 +171,7 @@ const TurbineTypesList: React.FC<TurbineTypesListProps> = ({ turbineTypes, setTu
                                 />
                             </label>
                             <label>
-                                Thrust:
+                                Schubbeiwert:
                                 <input
                                     type="number"
                                     value={point.thrust}
@@ -180,10 +180,10 @@ const TurbineTypesList: React.FC<TurbineTypesListProps> = ({ turbineTypes, setTu
                             </label>
                         </div>
                     ))}
-                    <button onClick={() => addCurvePoint("thrust")}>Add Thrust Curve Point</button>
+                    <button onClick={() => addCurvePoint("thrust")}>Stützpunkt hinzufügen</button>
                 </div>
 
-                <button onClick={handleAddTurbine} className="turbine-form-button">Add Turbine</button>
+                <button onClick={handleAddTurbine} className="turbine-form-button">Turbinentyp hinzufügen</button>
             </div>
             <table className="turbine-table">
                 <thead>
@@ -204,7 +204,7 @@ const TurbineTypesList: React.FC<TurbineTypesListProps> = ({ turbineTypes, setTu
                             <td>{turbine.ratedPower}</td>
                             <td>{turbine.rotorDiameter}</td>
                             <td>{turbine.hubHeight}</td>
-                            <td>{turbine.yawControl ? "Yes" : "No"}</td>
+                            <td>{turbine.yawControl ? "Ja" : "Nein"}</td>
                             <td>{turbine.cutIn}</td>
                             <td>{turbine.cutOut}</td>
                         </tr>
@@ -240,7 +240,7 @@ const TurbineTypesList: React.FC<TurbineTypesListProps> = ({ turbineTypes, setTu
                         <CartesianGrid stroke="#eee" strokeDasharray="5 5" />
                         <XAxis
                             dataKey="windSpeed"
-                            label={{ value: "Wind Speed (m/s)", position: "insideBottom", offset: -5 }}
+                            label={{ value: "Windgeschwindigkeit (m/s)", position: "insideBottom", offset: -5 }}
                         />
                         <YAxis
                             label={{ value: "Power (kW)", angle: -90, position: "insideLeft" }}

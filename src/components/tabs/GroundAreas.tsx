@@ -48,10 +48,10 @@ const GroundAreas: React.FC<GroundAreasProps> = ({ groundAreas, activeGroundArea
 
 
   return (
-    <div className="turbine-form-container">
-      <label className='turbine-form-label' style={{display: 'inline'}}>
-        Zeige Liste der GroundAreas
-        <input type="checkbox" onChange={(e) => setShowList(e.target.checked)} style={{marginLeft:'5%'}}/>
+    <div className="groundareas-container">
+      <label className="groundareas-list-toggle">
+        Alle Flächen anzeigen
+        <input type="checkbox" onChange={(e) => setShowList(e.target.checked)} />
       </label>
       {showList && groundAreas.length > 0 && (
         groundAreas.map((area) => (

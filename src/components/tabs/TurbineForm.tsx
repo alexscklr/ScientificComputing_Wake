@@ -146,7 +146,7 @@ const TurbineForm: React.FC<TurbineFormProps> = ({ id, lat, long, name, type, gr
       </label>
 
       <label className="turbine-form-label">
-        TurbineType:
+        Turbinentyp:
         <select
           value={getKeyForType(formData.type)}
           onChange={handleTypeChange}
@@ -263,19 +263,19 @@ const TurbineForm: React.FC<TurbineFormProps> = ({ id, lat, long, name, type, gr
           onClick={handleSave}
           className="turbine-form-btn save"
         >
-          💾 Speichern <PopupMessage message={message} visible={messageVisible} setVisible={setMessageVisible} />
+          Speichern <PopupMessage message={message} visible={messageVisible} setVisible={setMessageVisible} />
         </button>
         <button
           onClick={handleCancel}
           className="turbine-form-btn cancel"
         >
-          ❌ Abbrechen
+          Abbrechen
         </button>
         {mode === Modes.EditTurbine && (<button
           onClick={handleDelete}
           className="turbine-form-btn delete"
         >
-          🗑️ Delete
+          Löschen
         </button>)}
       </div>
     </div>

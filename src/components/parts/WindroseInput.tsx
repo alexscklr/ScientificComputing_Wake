@@ -119,7 +119,7 @@ const WindRoseInput: React.FC<WindroseInputProps> = ({ windrose, setWindrose }) 
       )}
 
       <h2>
-        Windrose über API (
+        Winddaten über API (
         <a
           href="https://mesonet.agron.iastate.edu/sites/networks.php?network=DE__ASOS&format=html"
           target="_blank"
@@ -127,7 +127,7 @@ const WindRoseInput: React.FC<WindroseInputProps> = ({ windrose, setWindrose }) 
         >
           Iowa Environmental Mesonet
         </a>
-        ) abrufen
+        )
       </h2>
       <form onSubmit={handleApiSubmit} className="windrose-form">
         <div className="form-group">
@@ -159,7 +159,7 @@ const WindRoseInput: React.FC<WindroseInputProps> = ({ windrose, setWindrose }) 
             <ReactECharts option={getWindroseChartOption(windrose)} className="chart-container" />
           </div>
           <p>
-            Data Count : {dataCount.current} | Errors :{' '}
+            Datenpunkte: {dataCount.current} | Fehler:{' '}
             {Math.round((dataErrors.current / dataCount.current) * 10000) / 100}%
           </p>
         </>
@@ -199,16 +199,16 @@ function getWindroseChartOption(windrose: Windrose) {
 
   return {
   legend: {
-    bottom: 20,
+    bottom: 2,
     type: 'scroll',
     orient: 'horizontal',
     left: 'center',
-    itemWidth: 20,
-    itemHeight: 14,
+    itemWidth: 12,
+    itemHeight: 8,
   },
   polar: {
-    radius: '70%',
-    center: ['50%', '50%'], // Plot etwas nach oben
+    radius: '58%',
+    center: ['50%', '43%'],
   },
   angleAxis: {
     type: 'category',

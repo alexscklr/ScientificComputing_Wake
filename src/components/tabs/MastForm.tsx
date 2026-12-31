@@ -130,19 +130,19 @@ const MastForm: React.FC<MastFormProps> = ({ id, name, lat, long, windrose, meas
           onClick={handleSave}
           className="mast-form-btn save"
         >
-          💾 Speichern <PopupMessage message={message} visible={messageVisible} setVisible={setMessageVisible} />
+          Speichern <PopupMessage message={message} visible={messageVisible} setVisible={setMessageVisible} />
         </button>
         <button
           onClick={handleCancel}
           className="mast-form-btn cancel"
         >
-          ❌ Abbrechen
+          Abbrechen
         </button>
         {mode === Modes.EditMast && (<button
           onClick={handleDelete}
           className="mast-form-btn delete"
         >
-          🗑️ Delete
+          Löschen
         </button>)}
       </div>
     </div>
