@@ -1,28 +1,34 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState } from "react";
 
-export type Mode = 'toolbar' | 'turbineTypes' | 'windrose' | 'newTurbine' | 'editTurbine' | 'newMast' | 'editMast' | 'groundAreas' | 'calculate';
+type Mode =
+  | "toolbar"
+  | "turbineTypes"
+  | "windrose"
+  | "newTurbine"
+  | "editTurbine"
+  | "newMast"
+  | "editMast"
+  | "groundAreas"
+  | "calculate";
 
 export enum Modes {
-  Toolbar = 'toolbar',
-  TurbineTypes = 'turbineTypes',
-  Windrose = 'windrose',
-  NewTurbine = 'newTurbine',
-  EditTurbine = 'editTurbine',
-  NewMast = 'newMast',
-  EditMast = 'editMast',
-  GroundAreas = 'groundAreas',
-  Calculate = 'calculate'
+  Toolbar = "toolbar",
+  TurbineTypes = "turbineTypes",
+  NewTurbine = "newTurbine",
+  EditTurbine = "editTurbine",
+  NewMast = "newMast",
+  EditMast = "editMast",
+  GroundAreas = "groundAreas",
+  Calculate = "calculate",
 }
 
-export type PlacementMode = 'turbine' | 'mast' | 'none';
+type PlacementMode = "turbine" | "mast" | "none";
 
 export enum PlacementModes {
-  Turbine = 'turbine',
-  Mast = 'mast',
-  None = 'none',
+  Turbine = "turbine",
+  Mast = "mast",
+  None = "none",
 }
-
-
 
 interface ModeContextProps {
   mode: Mode;
@@ -33,12 +39,18 @@ interface ModeContextProps {
 
 const ModeContext = createContext<ModeContextProps | undefined>(undefined);
 
-export const ModeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const ModeProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const [mode, setMode] = useState<Mode>(Modes.Toolbar);
-  const [placementMode, setPlacementMode] = useState<PlacementMode>(PlacementModes.Turbine);
+  const [placementMode, setPlacementMode] = useState<PlacementMode>(
+    PlacementModes.Turbine,
+  );
 
   return (
-    <ModeContext.Provider value={{ mode, setMode, placementMode, setPlacementMode }}>
+    <ModeContext.Provider
+      value={{ mode, setMode, placementMode, setPlacementMode }}
+    >
       {children}
     </ModeContext.Provider>
   );
@@ -47,7 +59,7 @@ export const ModeProvider: React.FC<{ children: React.ReactNode }> = ({ children
 export const useMode = () => {
   const context = useContext(ModeContext);
   if (!context) {
-    throw new Error('useMode must be used within a ModeProvider');
+    throw new Error("useMode must be used within a ModeProvider");
   }
   return context;
 };
